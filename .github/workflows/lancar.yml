@@ -1,0 +1,25 @@
+# Põe os arquivos inteiros em Releases, com o rótulo v1, para baixar. Roda sozinho quando o projeto chega.
+# Se o v1 já existe, não faz nada: arquivo publicado não se troca. Vídeo novo entra num rótulo novo.
+name: Releases
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: releases
+jobs:
+  lancar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Criar o lançamento v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1 >/dev/null 2>&1; then echo "O v1 já existe."; exit 0; fi
+          gh release create v1 inteiros/*.mp4 --target "$GITHUB_SHA" --title "Videos v1" --notes "Full files, free to share as they are under CC BY-ND 4.0. · Arquivos inteiros, livres para compartilhar como são, sob a CC BY-ND 4.0."
